@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Student - FaceAttend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f8fafc;
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #4f46e5;
+        }
+
+        .camera-container {
+            width: 100%;
+            height: 400px;
+            background: #1e293b;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        video, canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-secondary {
+            background: #94a3b8;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .status-msg {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>👤 New Student Registration</h1>
+                <p>Enter details and capture a reference photo</p>
+            </div>
+
+            <form id="regForm" onsubmit="registerStudent(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label>Student ID</label>
+                    <input type="text" id="student_id" required placeholder="S12345">
+                </div>
+
+                <div class="form-group">
+                    <label>Class ID</label>
+                    <select id="class_id">
+                        <option value="CS101">Computer Science A</option>
+                        <option value="MATH101">Mathematics B</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Reference Photo</label>
+                    <div class="camera-container">
+                        <video id="video" autoplay playsinline></video>
+                        <canvas id="canvas" style="display:none;"></canvas>
+                        <img id="preview" style="display:none; width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-secondary" onclick="startCamera()">📷 Start Camera</button>
+                        <button type="button" class="btn" onclick="capturePhoto()">📸 Capture</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="background: #10b981;">✅ Register Student</button>
+            </form>
+
+            <div id="status" class="status-msg"></div>
+            <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        let stream;
+        let imageBlob = null;
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const preview = document.getElementById('preview');
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                video.style.display = 'block';
+                preview.style.display = 'none';
+            } catch (err) {
+                console.error("Camera error:", err);
+                alert("Could not access camera");
+            }
+        }
+
+        function capturePhoto() {
+            if (!stream) {
+                alert("Please start the camera first");
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            canvas.toBlob(blob => {
+                imageBlob = blob;
+                preview.src = URL.createObjectURL(blob);
+                video.style.display = 'none';
+                preview.style.display = 'block';
+                
+                // Stop camera stream
+                stream.getTracks().forEach(track => track.stop());
+            }, 'image/jpeg');
+        }
+
+        async function registerStudent(e) {
+            e.preventDefault();
+
+            if (!imageBlob) {
+                alert("Please capture a photo first");
+                return;
+            }
+
+            const apiKey = localStorage.getItem('api_key');
+            if (!apiKey) {
+                alert("Please login first");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('name').value);
+            formData.append('student_id', document.getElementById('student_id').value);
+            formData.append('class_id', document.getElementById('class_id').value);
+            formData.append('api_key', apiKey);
+            formData.append('image', imageBlob, 'reference.jpg');
+
+            const status = document.getElementById('status');
+            status.style.display = 'block';
+            status.textContent = 'Registering...';
+            status.style.background = '#e2e8f0';
+            status.style.color = '#334155';
+
+            try {
+                const response = await fetch('/api/register-student', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    status.style.background = '#d1fae5';
+                    status.style.color = '#065f46';
+                    status.textContent = '✅ Student Registered Successfully!';
+                    setTimeout(() => window.location.href = 'dashboard.html', 2000);
+                } else {
+                    throw new Error(result.message || 'Registration failed');
+                }
+            } catch (err) {
+                status.style.background = '#fee2e2';
+                status.style.color = '#991b1b';
+                status.textContent = '❌ Error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>

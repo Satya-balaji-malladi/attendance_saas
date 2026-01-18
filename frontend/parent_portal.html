@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Parent Portal | FaceAttend</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0fdf4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #14532d;
+            margin-top: 0;
+        }
+
+        .child-card {
+            background: #dcfce7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #86efac;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h1>Parent Access</h1>
+            <button onclick="logout()" class="btn" style="background:#64748b;">Logout</button>
+        </div>
+
+        <div id="loading">Loading child info...</div>
+
+        <div id="content" style="display:none;">
+            <div class="child-card">
+                <h2 id="childName" style="margin:0; color:#14532d;">Child Name</h2>
+                <p id="childDetails" style="margin:5px 0; color:#166534;">Class: - | ID: -</p>
+            </div>
+
+            <h3>Participation Report</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Check-in Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="attBody">
+                    <!-- Rows -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const role = localStorage.getItem('role');
+
+        if (!userId || role !== 'parent') {
+            window.location.href = 'index.html';
+        }
+
+        async function loadChildData() {
+            try {
+                // We reuse the 'my-profile' endpoint because it fetches the LINKED student
+                const pRes = await fetch('/api/my-profile', { headers: { 'User-ID': userId } });
+                if (pRes.ok) {
+                    const profile = await pRes.json();
+                    document.getElementById('childName').innerText = profile.name;
+                    document.getElementById('childDetails').innerText = `Class: ${profile.class_id} | Student ID: ${profile.student_id}`;
+                } else {
+                    document.getElementById('childName').innerText = "No Child Linked";
+                    return;
+                }
+
+                // Load Attendance
+                const aRes = await fetch('/api/my-attendance', { headers: { 'User-ID': userId } });
+                if (aRes.ok) {
+                    const att = await aRes.json();
+                    const tbody = document.getElementById('attBody');
+                    tbody.innerHTML = '';
+                    att.forEach(r => {
+                        const row = `<tr>
+                            <td>${r.date}</td>
+                            <td>${new Date(r.timestamp).toLocaleTimeString()}</td>
+                            <td><span style="color:green; font-weight:bold;">✅ Present</span></td>
+                        </tr>`;
+                        tbody.innerHTML += row;
+                    });
+                }
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (e) { console.error(e); alert("Failed to load data"); }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadChildData();
+    </script>
+</body>
+
+</html>

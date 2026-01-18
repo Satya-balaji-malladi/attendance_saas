@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students - FaceAttend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f8fafc;
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e293b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .student-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            height: 100px;
+            background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%);
+            position: relative;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            border: 4px solid white;
+            position: absolute;
+            bottom: -40px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 50px 20px 20px;
+        }
+
+        .student-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .student-id {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .label {
+            color: #94a3b8;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 Students Directory</h1>
+            <div class="actions">
+                <a href="dashboard.html" class="btn btn-secondary">← Dashboard</a>
+                <a href="register.html" class="btn btn-primary">+ Add New</a>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">Loading students...</div>
+        <div id="studentGrid" class="student-grid">
+            <!-- Cards populated here -->
+        </div>
+    </div>
+
+    <script>
+        async function loadStudents() {
+            try {
+                const response = await fetch('/api/students');
+                const students = await response.json();
+
+                const grid = document.getElementById('studentGrid');
+                const loading = document.getElementById('loading');
+
+                loading.style.display = 'none';
+                grid.innerHTML = '';
+
+                if (students.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #64748b;">No students registered yet.</div>';
+                    return;
+                }
+
+                students.forEach(student => {
+                    const card = document.createElement('div');
+                    card.className = 'student-card';
+
+                    // Simple avatar placeholder or image if we had one served
+                    const avatarHtml = `<div>👤</div>`;
+
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="avatar">${avatarHtml}</div>
+                        </div>
+                        <div class="card-body">
+                            <h3 class="student-name">${student.name}</h3>
+                            <div class="student-id">ID: ${student.student_id}</div>
+                            
+                            <div class="info-row">
+                                <span class="label">Class</span>
+                                <span class="value">${student.class_id}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Registered</span>
+                                <span class="value">${new Date(student.registered_at).toLocaleDateString()}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="label">Face Data</span>
+                                <span class="value" style="color: #10b981;">${student.face_registered ? 'Registered' : 'Pending'}</span>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').textContent = 'Error loading students.';
+            }
+        }
+
+        loadStudents();
+    </script>
+</body>
+
+</html>

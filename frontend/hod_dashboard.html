@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOD Portal | Digital Campus</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --bg: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 5px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #f0fdfa;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+
+        .card .val {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid #f1f5f9;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">🎓 HOD Portal</div>
+        <div class="nav-item active" onclick="loadView('dashboard')">📊 Dashboard</div>
+        <div class="nav-item" onclick="window.location.href='hod_live.html'">🔴 Live Monitoring</div>
+        <div class="nav-item" onclick="loadView('classes')">🏫 Department Classes</div>
+        <div class="nav-item" onclick="loadView('risk')">⚠️ At-Risk Students</div>
+        <div style="flex:1"></div>
+        <div class="nav-item" onclick="logout()" style="color:#ef4444;">🚪 Logout</div>
+    </div>
+    <div class="main-content">
+        <div class="header">
+            <h2 id="pageTitle">Department Overview</h2>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <span id="welcomeUser" style="color:#64748b; font-size:14px;">Welcome, HOD</span>
+                <div
+                    style="width:35px; height:35px; background:#ccfbf1; border-radius:50%; display:flex; justify-content:center; align-items:center;">
+                    👔</div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="view-dashboard">
+            <div class="grid">
+                <div class="card">
+                    <h3>Total Classes</h3>
+                    <div class="val" id="d-classes">-</div>
+                </div>
+                <div class="card">
+                    <h3>Total Students</h3>
+                    <div class="val" id="d-students">-</div>
+                </div>
+                <div class="card">
+                    <h3>Avg Attendance</h3>
+                    <div class="val" id="d-att" style="color:#059669">-</div>
+                </div>
+                <div class="card">
+                    <h3>Avg Focus</h3>
+                    <div class="val" id="d-focus" style="color:#d97706">-</div>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:20px;">
+                <div class="card">
+                    <h3>Recent Notices</h3>
+                    <div id="hod-notices">Loading...</div>
+                </div>
+                <div class="card" style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color:white;">
+                    <h3 style="color:#ccfbf1;">Department Health</h3>
+                    <div style="margin-top:20px;">
+                        <div style="font-size:14px; opacity:0.9; margin-bottom:5px;">System Data Integrity</div>
+                        <div style="font-size:24px; font-weight:bold;">100%</div>
+                        <div
+                            style="margin-top:15px; font-size:12px; background:rgba(255,255,255,0.2); padding:5px 10px; border-radius:20px; display:inline-block;">
+                            All Systems Nominal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLASSES VIEW -->
+        <div id="view-classes" style="display:none;">
+            <div class="card">
+                <h3>Active Classes</h3>
+                <table id="classesTable">
+                    <thead>
+                        <tr>
+                            <th>Class ID</th>
+                            <th>Name</th>
+                            <th>Teacher</th>
+                            <th>Students</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RISK VIEW -->
+        <div id="view-risk" style="display:none;">
+            <div class="card">
+                <h3 style="color:#ef4444;">Students Requiring Attention</h3>
+                <p style="font-size:13px; color:#64748b; margin-bottom:15px;">Students with low engagement scores or
+                    attendance below threshold.</p>
+                <table id="riskTable">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Class</th>
+                            <th>Avg Focus</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const role = localStorage.getItem('role');
+
+        if (!userId || (role !== 'hod' && role !== 'admin')) {
+            window.location.href = 'index.html';
+        }
+        document.getElementById('welcomeUser').innerText = `HOD: ${userId}`;
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/hod/stats', { headers: { 'User-ID': userId } });
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('pageTitle').innerText = `${data.dept_name} Dashboard`;
+                    document.getElementById('d-classes').innerText = data.total_classes;
+                    document.getElementById('d-students').innerText = data.total_students;
+                    document.getElementById('d-att').innerText = data.avg_attendance + '%';
+                    document.getElementById('d-focus').innerText = data.avg_focus;
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadClasses() {
+            const res = await fetch('/api/hod/classes', { headers: { 'User-ID': userId } });
+            const data = await res.json();
+            const tbody = document.querySelector('#classesTable tbody');
+            tbody.innerHTML = '';
+            data.forEach(c => {
+                tbody.innerHTML += `<tr>
+                    <td><b>${c.id}</b></td>
+                    <td>${c.name}</td>
+                    <td>${c.teacher_id || 'unassigned'}</td>
+                    <td>${c.student_count}</td>
+                    <td><button style="border:1px solid #ccc; background:white; padding:4px 8px; border-radius:4px;">View</button></td>
+                </tr>`;
+            });
+        }
+
+        async function loadRisk() {
+            const res = await fetch('/api/hod/students', { headers: { 'User-ID': userId } });
+            const data = await res.json();
+            const tbody = document.querySelector('#riskTable tbody');
+            tbody.innerHTML = '';
+            data.filter(s => s.risk_status === 'High').forEach(s => {
+                tbody.innerHTML += `<tr>
+                    <td>${s.student_id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.class_id}</td>
+                    <td><b>${s.avg_focus}</b></td>
+                    <td><span class="badge badge-red">At Risk</span></td>
+                </tr>`;
+            });
+            if (tbody.innerHTML === '') tbody.innerHTML = '<tr><td colspan="5">No high-risk students found. Good job!</td></tr>';
+        }
+
+        function loadView(viewName) {
+            document.getElementById('view-dashboard').style.display = 'none';
+            document.getElementById('view-classes').style.display = 'none';
+            document.getElementById('view-risk').style.display = 'none';
+
+            document.getElementById(`view-${viewName}`).style.display = 'block';
+
+            if (viewName === 'dashboard') loadStats();
+            if (viewName === 'classes') loadClasses();
+            if (viewName === 'risk') loadRisk();
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        // Start
+        loadStats();
+    </script>
+</body>
+
+</html>

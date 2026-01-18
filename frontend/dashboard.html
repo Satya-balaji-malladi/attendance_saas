@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FaceAttend</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 40px;
+            color: #4f46e5;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            margin-bottom: 40px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #f1f5f9;
+            color: #4f46e5;
+        }
+
+        .nav-link.active {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1e293b;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid #4f46e5;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-card.today {
+            border-color: #10b981;
+        }
+
+        .stat-card.present {
+            border-color: #3b82f6;
+        }
+
+        .stat-card.absent {
+            border-color: #ef4444;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #475569;
+        }
+
+        .action-btn:hover {
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+            color: #4f46e5;
+        }
+
+        .action-btn i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .attendance-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: left;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.present {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status.absent {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar span:not(.logo-text) {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div>🎯</div>
+            <span class="logo-text">FaceAttend</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link active">
+                <div>📊</div>
+                <span>Dashboard</span>
+            </a>
+            <a href="camera.html" class="nav-link">
+                <div>📷</div>
+                <span>Take Attendance</span>
+            </a>
+            <a href="students.html" class="nav-link">
+                <div>👥</div>
+                <span>Students</span>
+            </a>
+            <a href="reports.html" class="nav-link">
+                <div>📈</div>
+                <span>Reports</span>
+            </a>
+            <a href="settings.html" class="nav-link">
+                <div>⚙️</div>
+                <span>Settings</span>
+            </a>
+        </div>
+
+        <div class="user-info">
+            <div style="color: #64748b; font-size: 14px;">Logged in as:</div>
+            <div id="teacherName" style="font-weight: 600; margin-top: 5px;"></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>📊 Attendance Dashboard</h1>
+            <div style="display: flex; gap: 15px;">
+                <select id="classSelect"
+                    style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; min-width: 200px;">
+                    <option value="" disabled selected>Loading classes...</option>
+                </select>
+                <button onclick="window.location.href='camera.html'"
+                    style="background: #4f46e5; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer;">
+                    🎥 Start Attendance
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card today">
+                <h3>Today's Attendance</h3>
+                <div class="value" id="todayCount">0/0</div>
+                <div style="color: #64748b; font-size: 14px; margin-top: 5px;">Live updates</div>
+            </div>
+            <div class="stat-card present">
+                <h3>Present Today</h3>
+                <div class="value" id="presentCount">0</div>
+                <div style="color: #64748b; font-size: 14px; margin-top: 5px;">Students present</div>
+            </div>
+            <div class="stat-card absent">
+                <h3>Absent Today</h3>
+                <div class="value" id="absentCount">0</div>
+                <div style="color: #64748b; font-size: 14px; margin-top: 5px;">Students absent</div>
+            </div>
+            <div class="stat-card">
+                <h3>This Month</h3>
+                <div class="value" id="monthAvg">0%</div>
+                <div style="color: #64748b; font-size: 14px; margin-top: 5px;">Average attendance</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px;">Weekly Attendance Trend</h3>
+                <canvas id="attendanceChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px;">Today's Status</h3>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="action-btn" onclick="window.location.href='camera.html'">
+                <div>📷</div>
+                <div>Take Attendance</div>
+            </div>
+            <div class="action-btn" onclick="window.location.href='register.html'">
+                <div>👤</div>
+                <div>Add Student</div>
+            </div>
+        </div>
+
+        <h3 style="margin: 30px 0 15px 0;">📄 Export Reports</h3>
+        <div class="quick-actions" style="margin-top: 10px;">
+            <div class="action-btn" onclick="downloadReport('attendance', 'excel')">
+                <div style="color: #166534;">📊</div>
+                <div>Attendance (Excel)</div>
+            </div>
+            <div class="action-btn" onclick="downloadReport('attendance', 'pdf')">
+                <div style="color: #b91c1c;">📑</div>
+                <div>Attendance (PDF)</div>
+            </div>
+            <div class="action-btn" onclick="downloadReport('behavior', 'excel')">
+                <div style="color: #1e40af;">🧠</div>
+                <div>Behavior (Excel)</div>
+            </div>
+            <div class="action-btn" onclick="downloadReport('behavior', 'pdf')">
+                <div style="color: #9333ea;">📜</div>
+                <div>Behavior (PDF)</div>
+            </div>
+        </div>
+
+        <div class="attendance-table">
+            <h3 style="padding: 20px; margin: 0;">Today's Attendance</h3>
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Time</th>
+                        <th>Confidence</th>
+                        <th>Status</th>
+                        <th>Engagement (AI)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Filled by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Load teacher info
+        const userId = localStorage.getItem('user_id');
+        const userName = localStorage.getItem('name');
+        document.getElementById('teacherName').textContent = userName || userId || 'Teacher';
+
+        // ... Chart init ...
+
+        // Load Teacher Classes
+        async function loadClasses() {
+            if (!userId) return;
+            try {
+                const res = await fetch('/api/teacher/classes', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token'), 'User-ID': userId } });
+                // Note: using User-ID for now as custom auth header mostly
+
+                if (res.ok) {
+                    const classes = await res.json();
+                    const select = document.getElementById('classSelect');
+                    select.innerHTML = '';
+
+                    if (classes.length === 0) {
+                        select.innerHTML = '<option>No Assigned Classes</option>';
+                        return;
+                    }
+
+                    classes.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.innerText = c.name;
+                        select.appendChild(opt);
+                    });
+
+                    // Trigger load for first class
+                    loadAttendance();
+                    // Add listener
+                    select.addEventListener('change', loadAttendance);
+                } else {
+                    console.error("Failed to load classes");
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        loadClasses(); // Init
+
+        // Load attendance data
+        async function loadAttendance() {
+            if (!userId) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const classId = document.getElementById('classSelect').value;
+            if (!classId || classId === 'No Assigned Classes') return;
+
+            const today = new Date().toISOString().split('T')[0];
+
+            try {
+                const headers = { 'User-ID': userId };
+
+                // Fetch both students and attendance
+                const [studentsRes, attendanceRes] = await Promise.all([
+                    fetch(`/api/students?class_id=${classId}`, { headers }),
+                    fetch(`/api/attendance/${classId}/${today}`, { headers })
+                ]);
+
+                if (studentsRes.status === 401 || attendanceRes.status === 401) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                const students = await studentsRes.json();
+                const attendance = await attendanceRes.json();
+
+                updateDashboard(students, attendance);
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        async function updateDashboard(allStudents, attendanceRecords) {
+            // Create a map for quick access
+            const attendanceMap = new Map();
+            attendanceRecords.forEach(record => {
+                attendanceMap.set(record.student_id, record);
+            });
+
+            const total = allStudents.length;
+            const present = attendanceRecords.length;
+
+            document.getElementById('todayCount').textContent = `${present}/${total}`;
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = total - present;
+
+            const avg = total > 0 ? Math.round((present / total) * 100) : 0;
+            document.getElementById('monthAvg').textContent = `${avg}%`;
+
+            // Update Pie Chart
+            updatePieChart(present, total - present);
+
+            // Update table
+            const tbody = document.querySelector('#attendanceTable tbody');
+            tbody.innerHTML = '';
+
+            // Get Behavior Data if available
+            let behaviorMap = new Map();
+            try {
+                const behaviorRes = await fetch(`/api/behavior-report/${document.getElementById('classSelect').value}/${new Date().toISOString().split('T')[0]}`);
+                const behaviorData = await behaviorRes.json();
+                behaviorData.forEach(b => behaviorMap.set(b.student_id, b));
+            } catch (e) { console.error("Behavior fetch error"); }
+
+            allStudents.forEach(student => {
+                const record = attendanceMap.get(student.student_id);
+                const isPresent = !!record;
+                const behavior = behaviorMap.get(student.student_id);
+
+                const row = document.createElement('tr');
+
+                let behaviorHtml = '<span style="color: #94a3b8">-</span>';
+                if (behavior) {
+                    behaviorHtml = `
+                        <div style="font-size: 12px; display: flex; gap: 8px;">
+                            <div title="Focus" style="color: #10b981">🎯 ${behavior.avg_focus}%</div> 
+                            <div title="Distraction" style="color: #f59e0b">👀 ${behavior.avg_distraction}%</div>
+                            <div title="Sleep" style="color: #ef4444">💤 ${behavior.avg_sleep}%</div>
+                        </div>
+                    `;
+                }
+
+                row.innerHTML = `
+                    <td>${student.student_id}</td>
+                    <td>${student.name}</td>
+                    <td>${isPresent ? new Date(record.timestamp).toLocaleTimeString() : '-'}</td>
+                    <td>${isPresent ? (record.confidence * 100).toFixed(1) + '%' : '-'}</td>
+                    <td>
+                        <span class="status ${isPresent ? 'present' : 'absent'}">
+                            ${isPresent ? 'Present' : 'Absent'}
+                        </span>
+                    </td>
+                    <td>${behaviorHtml}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        let pieChartInstance = null;
+        function updatePieChart(present, absent) {
+            const ctx2 = document.getElementById('pieChart').getContext('2d');
+
+            if (pieChartInstance) {
+                pieChartInstance.data.datasets[0].data = [present, absent];
+                pieChartInstance.update();
+            } else {
+                pieChartInstance = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Present', 'Absent'],
+                        datasets: [{
+                            data: [present, absent],
+                            backgroundColor: ['#10b981', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        cutout: '70%'
+                    }
+                });
+            }
+        }
+
+        // Auto-refresh every 10 seconds
+        loadAttendance();
+        setInterval(loadAttendance, 10000);
+
+        async function downloadReport(type, format) {
+            const classId = document.getElementById('classSelect').value;
+            const date = new Date().toISOString().split('T')[0];
+            const url = `/api/reports/${type}/${format}?class_id=${classId}&date=${date}`;
+
+            try {
+                const res = await fetch(url, { headers: { 'User-ID': userId } });
+                if (!res.ok) {
+                    const err = await res.json();
+                    alert("Error: " + err.detail);
+                    return;
+                }
+
+                // Trigger download
+                const blob = await res.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = `${type}_${classId}_${date}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(downloadUrl);
+            } catch (e) {
+                console.error(e);
+                alert("Download failed. See console.");
+            }
+        }
+</body >
+
+</html >

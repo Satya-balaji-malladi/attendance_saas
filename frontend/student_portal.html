@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Portal | Digital Campus</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #0f766e;
+            --bg: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-light);
+            font-weight: 500;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover {
+            background: #f0fdfa;
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: #ccfbf1;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin: 0;
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Cards & Grids */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        /* Timetable Grid */
+        .tt-grid {
+            display: grid;
+            grid-template-columns: 100px repeat(5, 1fr);
+            gap: 1px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .tt-cell {
+            background: white;
+            padding: 15px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .tt-header {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        /* Results Table */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .results-table th {
+            color: var(--text-light);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Notice Board */
+        .notice-item {
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+
+        .notice-date {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .notice-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .notice-body {
+            font-size: 14px;
+            color: #475569;
+        }
+
+        /* AI Coach Styles (Ported) */
+        .coach-bubble {
+            background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">🎓 DigitalCampus</div>
+
+        <div class="nav-item active" onclick="switchView('dashboard', this)">📊 AI Dashboard</div>
+        <div class="nav-item" onclick="switchView('timetable', this)">📅 My Timetable</div>
+        <div class="nav-item" onclick="switchView('attendance', this)">✅ My Attendance</div>
+        <div class="nav-item" onclick="switchView('results', this)">🏆 Exam Results</div>
+        <div class="nav-item" onclick="switchView('career', this)">🚀 Career Hub</div>
+        <div class="nav-item" onclick="switchView('assignments', this)">📝 Assignments</div>
+        <div class="nav-item" onclick="switchView('notices', this)">📢 Notices</div>
+
+        <div style="flex:1"></div>
+        <div class="nav-item" onclick="logout()" style="color:#ef4444;">🚪 Logout</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- HEADER -->
+        <div class="header">
+            <h2 id="pageTitle">My Dashboard</h2>
+            <div style="display:flex; gap:15px; align-items:center;">
+                <span id="userWelcome" style="font-size:14px; color:#64748b;">Welcome, Student</span>
+                <div
+                    style="width:35px; height:35px; background:#ccfbf1; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+                    👤</div>
+            </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD (AI COACH) -->
+        <div id="view-dashboard" class="view-section active">
+            <div class="coach-bubble">
+                <h3 style="margin:0 0 10px 0;">🤖 AI Study Coach Insights</h3>
+                <p id="coachMsg" style="margin:0; font-size:18px; opacity:0.9;">Loading your insights...</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:20px;">
+                <div class="card">
+                    <div style="font-size:12px; color:#64748b; margin-bottom:5px;">ATTENDANCE</div>
+                    <div id="attVal" style="font-size:32px; font-weight:700;">-</div>
+                </div>
+                <div class="card">
+                    <div style="font-size:12px; color:#64748b; margin-bottom:5px;">AVG FOCUS</div>
+                    <div id="focusVal" style="font-size:32px; font-weight:700;">-</div>
+                </div>
+                <div class="card">
+                    <div style="font-size:12px; color:#64748b; margin-bottom:5px;">PERFORMANCE</div>
+                    <div id="perfVal" style="font-size:24px; font-weight:600;">-</div>
+                </div>
+            </div>
+            <br>
+            <div class="card">
+                <h3 style="margin-top:0;">Focus History</h3>
+                <div id="focusChart" style="height:150px; display:flex; align-items:flex-end; gap:10px;"></div>
+            </div>
+        </div>
+
+        <!-- VIEW: TIMETABLE -->
+        <div id="view-timetable" class="view-section">
+            <div class="card">
+                <div id="timetableContainer">Loading...</div>
+            </div>
+        </div>
+
+        <!-- VIEW: ATTENDANCE (DETAILED) -->
+        <div id="view-attendance" class="view-section">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                <!-- Subject Stats -->
+                <div>
+                    <h3 style="margin-top:0;">Subject-wise Attendance</h3>
+                    <div id="subjectStatsGrid">Loading...</div>
+                </div>
+
+                <!-- Daily Log -->
+                <div class="card">
+                    <h3 style="margin-top:0;">Daily Log</h3>
+                    <div style="margin-bottom:15px;">
+                        <input type="date" id="attDate" onchange="loadDailyAttendance()"
+                            style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; width:100%;">
+                    </div>
+                    <div id="dailyLogList" style="max-height:300px; overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: CAREER HUB -->
+        <div id="view-career" class="view-section">
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <button class="btn" onclick="showCareerTab('jobs')">💼 Jobs & Internships</button>
+                <button class="btn" style="background:white; color:#333; border:1px solid #ccc;"
+                    onclick="showCareerTab('practice')">👨‍💻 Coding Practice</button>
+            </div>
+
+            <!-- Tab: Jobs -->
+            <div id="tab-jobs">
+                <div id="jobsList" style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">Loading...</div>
+            </div>
+
+            <!-- Tab: Practice -->
+            <div id="tab-practice" style="display:none;">
+                <div style="display:grid; grid-template-columns: 30% 70%; gap:20px;">
+                    <!-- Problem List -->
+                    <div class="card">
+                        <h3>Problem Set</h3>
+                        <div id="probList"></div>
+                    </div>
+                    <!-- Editor -->
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                            <h3 id="editorTitle">Select a Problem</h3>
+                            <select id="editorLang" style="padding:5px;">
+                                <option value="python">Python</option>
+                                <option value="javascript">JavaScript</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom:10px; font-size:14px; color:#555;" id="editorDesc"></div>
+                        <textarea id="codeEditor"
+                            style="width:100%; height:200px; font-family:monospace; background:#1e293b; color:#10b981; padding:10px; border-radius:6px;"
+                            placeholder="# Write your code here..."></textarea>
+                        <div style="margin-top:10px; display:flex; justify-content:space-between;">
+                            <div>
+                                <button class="btn" onclick="submitCode()">▶ Run & Submit</button>
+                                <button class="btn" onclick="getAIHint()"
+                                    style="background:#8b5cf6; margin-left:5px;">🤖 AI Hint</button>
+                            </div>
+                            <span id="runStatus" style="font-weight:bold;"></span>
+                        </div>
+                        <pre id="runOutput"
+                            style="background:#f1f5f9; padding:10px; border-radius:6px; margin-top:10px; display:none;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: RESULTS -->
+        <div id="view-results" class="view-section">
+            <div class="card">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Exam</th>
+                            <th>Score</th>
+                            <th>Max</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                        <tr>
+                            <td colspan="5">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- VIEW: NOTICES -->
+        <div id="view-notices" class="view-section">
+            <div id="noticesList"></div>
+        </div>
+
+        <!-- VIEW: ASSIGNMENTS (Placeholder) -->
+        <div id="view-assignments" class="view-section">
+            <div class="card" style="text-align:center; padding:50px;">
+                <div style="font-size:40px; margin-bottom:20px;">🚧</div>
+                <h3>Assignments Module</h3>
+                <p>No pending assignments for this week.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHAT WIDGET -->
+    <div id="chat-widget" style="position:fixed; bottom:20px; right:20px; z-index:1000;">
+        <!-- Chat Window -->
+        <div id="chat-window"
+            style="display:none; width:300px; height:400px; background:white; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); flex-direction:column; overflow:hidden;">
+            <div
+                style="background:#4f46e5; color:white; padding:10px; font-weight:bold; display:flex; justify-content:space-between; align-items:center;">
+                <span>🤖 AI Coach</span>
+                <button onclick="toggleChat()"
+                    style="background:none; border:none; color:white; cursor:pointer;">×</button>
+            </div>
+            <div id="chat-messages" style="flex:1; padding:10px; overflow-y:auto; background:#f8fafc; font-size:13px;">
+                <div style="margin-bottom:10px; background:#e0e7ff; padding:8px; border-radius:8px; color:#3730a3;">
+                    Hello! I'm your AI Study Coach. Ask me anything about your subjects or career!
+                </div>
+            </div>
+            <div style="padding:10px; border-top:1px solid #e2e8f0; display:flex;">
+                <input type="text" id="chatInput" placeholder="Ask something..."
+                    style="flex:1; padding:8px; border:1px solid #cbd5e1; border-radius:4px; outline:none;"
+                    onkeypress="if(event.key==='Enter') sendChat()">
+                <button onclick="sendChat()"
+                    style="margin-left:5px; background:#4f46e5; color:white; border:none; padding:8px 12px; border-radius:4px; cursor:pointer;">➤</button>
+            </div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button id="chat-toggle-btn" onclick="toggleChat()"
+            style="width:50px; height:50px; background:#4f46e5; color:white; border-radius:50%; border:none; box-shadow:0 4px 6px rgba(0,0,0,0.2); cursor:pointer; font-size:24px; display:flex; align-items:center; justify-content:center;">💬</button>
+    </div>
+
+    <!-- Bytez.js Integration -->
+    <script type="module">
+        import Bytez from "https://esm.sh/bytez.js";
+
+        window.bytezClient = null;
+
+        try {
+            const key = "bd4fd4dcf52da279e364f7090a6e7b80";
+            window.bytezClient = new Bytez(key);
+            console.log("Bytez SDK Initialized");
+        } catch (e) { console.error("Bytez Init Error", e); }
+    </script>
+
+    <script>
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            const btn = document.getElementById('chat-toggle-btn');
+            if (win.style.display === 'none') {
+                win.style.display = 'flex';
+                btn.style.display = 'none';
+            } else {
+                win.style.display = 'none';
+                btn.style.display = 'flex';
+            }
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            // Add User Message
+            addMsg("user", txt);
+            input.value = '';
+
+            // Call AI
+            addMsg("ai", "Thinking...");
+            const loadingMsg = document.getElementById('chat-messages').lastElementChild;
+
+            try {
+                if (!window.bytezClient) throw new Error("AI SDK not ready");
+
+                const model = window.bytezClient.model("openai/gpt-4o-mini");
+                const { error, output } = await model.run([
+                    { "role": "user", "content": txt }
+                ]);
+
+                loadingMsg.remove();
+
+                if (error) {
+                    addMsg("ai", "Error: " + error);
+                } else {
+                    // Handle object response
+                    let msgText = output;
+                    if (typeof output === 'object') {
+                        msgText = output.text || output.content || output.response || JSON.stringify(output);
+                    }
+                    addMsg("ai", msgText);
+                }
+            } catch (e) {
+                loadingMsg.remove();
+                addMsg("ai", "Connection Failed: " + e.message);
+            }
+        }
+
+        function addMsg(role, text) {
+            const div = document.getElementById('chat-messages');
+            const isUser = role === 'user';
+            div.innerHTML += `
+                <div style="margin-bottom:10px; display:flex; justify-content:${isUser ? 'flex-end' : 'flex-start'};">
+                    <div style="max-width:80%; padding:8px; border-radius:8px; background:${isUser ? '#4f46e5' : 'white'}; color:${isUser ? 'white' : '#333'}; box-shadow:${isUser ? 'none' : '0 1px 2px rgba(0,0,0,0.1)'};">
+                        ${text}
+                    </div>
+                </div>
+            `;
+            div.scrollTop = div.scrollHeight;
+        }
+    </script>
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const role = localStorage.getItem('role');
+        const myClassId = "CSE-A"; // TODO: Fetch from profile API in production
+
+        if (!userId) window.location.href = 'index.html';
+        document.getElementById('userWelcome').innerText = userId;
+
+        // --- Navigation ---
+        function switchView(viewName, navEl) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (navEl) navEl.classList.add('active');
+
+            document.getElementById('pageTitle').innerText = navEl.innerText;
+
+            if (viewName === 'timetable') loadTimetable();
+            if (viewName === 'attendance') { loadDailyAttendance(); loadSubjectAttendance(); }
+            if (viewName === 'career') { loadJobs(); loadProblems(); }
+            if (viewName === 'results') loadResults();
+            if (viewName === 'notices') loadNotices();
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // --- API Calls ---
+
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/student/coach', { headers: { 'User-ID': userId } });
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('attVal').innerText = data.stats.attendance + "%";
+                    document.getElementById('focusVal').innerText = data.stats.focus;
+                    document.getElementById('perfVal').innerText = data.stats.performance;
+
+                    if (data.messages.length) document.getElementById('coachMsg').innerText = data.messages[0];
+
+                    // Chart
+                    const chart = document.getElementById('focusChart');
+                    chart.innerHTML = '';
+                    data.history.forEach(pt => {
+                        chart.innerHTML += `<div
+        style="flex:1; background:#0f766e; height:${pt.focus}%; border-radius:4px 4px 0 0; opacity:0.7;"></div>`;
+                    });
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadResults() {
+            try {
+                // Need linked student id, but simpler to use endpoint logic
+                const res = await fetch(`/api/academics/marks/student/${userId}`, { headers: { 'User-ID': userId } });
+                const data = await res.json();
+                const tbody = document.getElementById('resultsBody');
+                tbody.innerHTML = '';
+
+                data.forEach(r => {
+                    const pct = (r.marks_obtained / r.max_marks) * 100;
+                    const status = pct >= 40 ? 'Pass' : 'Fail';
+                    const badge = pct >= 40 ? 'badge-green' : 'badge-red';
+
+                    tbody.innerHTML += `
+    <tr>
+        <td style="font-weight:600">${r.subject_name || r.subject_id}</td>
+        <td>${r.exam_title}</td>
+        <td>${r.marks_obtained}</td>
+        <td>${r.max_marks}</td>
+        <td><span class="stat-badge ${badge}">${status}</span></td>
+    </tr>
+    `;
+                });
+                if (data.length === 0) tbody.innerHTML = `<tr>
+                    <td colspan="5">No results found</td>
+                </tr>`;
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadTimetable() {
+            // Mock Timetable Grid Render (Simplified list for MVP)
+            try {
+                const res = await fetch(`/api/academics/timetable/${myClassId}`, { headers: { 'User-ID': userId } });
+                const data = await res.json();
+                const container = document.getElementById('timetableContainer');
+
+                if (data.length === 0) {
+                    container.innerHTML = "No timetable available.";
+                    return;
+                }
+
+                let html = `<table class="results-table">
+                    <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                    </tr>
+                    </thead>
+                    <tbody>`;
+                data.forEach(Row => {
+                    html += `<tr>
+                <td>${Row.day}</td>
+                <td>${Row.start_time} - ${Row.end_time}</td>
+                <td style="font-weight:600; color:#0f766e;">${Row.subject_name}</td>
+                <td>${Row.teacher_id}</td>
+            </tr>`;
+                });
+                html += `</tbody></table>`;
+                container.innerHTML = html;
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadNotices() {
+            try {
+                const res = await fetch(`/api/communication/notices?audience=student`, { headers: { 'User-ID': userId } });
+                const data = await res.json();
+                const list = document.getElementById('noticesList');
+                list.innerHTML = '';
+
+                data.forEach(n => {
+                    list.innerHTML += `
+    <div class="card notice-item">
+        <div class="notice-date">${n.date} • ${n.posted_by || 'Admin'}</div>
+        <div class="notice-title">${n.title}</div>
+        <div class="notice-body">${n.content}</div>
+    </div>
+    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadDailyAttendance() {
+            const dateInput = document.getElementById('attDate');
+            if (!dateInput.value) dateInput.valueAsDate = new Date();
+
+            try {
+                const res = await fetch(`/api/student/attendance/history?date=${dateInput.value}`, {
+                    headers: { 'User-ID': userId }
+                });
+                const data = await res.json();
+                const list = document.getElementById('dailyLogList');
+                list.innerHTML = '';
+
+                if (data.length === 0) list.innerHTML = `<div style="color:#94a3b8; text-align:center;">No records for this date.</div>`;
+
+                data.forEach(r => {
+                    list.innerHTML += `
+    <div
+        style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #f1f5f9; align-items:center;">
+        <span style="font-weight:600; color:#0f766e;">${r.timestamp.split(' ')[1]}</span>
+        <span
+            style="background:#dcfce7; color:#166534; font-size:11px; padding:2px 8px; border-radius:10px;">Present</span>
+    </div>
+    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadSubjectAttendance() {
+            try {
+                const res = await fetch(`/api/student/attendance/subject-stats`, { headers: { 'User-ID': userId } });
+                const data = await res.json();
+                const grid = document.getElementById('subjectStatsGrid');
+                grid.innerHTML = '';
+
+                if (data.length === 0 || data.error) {
+                    grid.innerHTML = `<div class="card">No subject data available.</div>`;
+                    return;
+                }
+
+                data.forEach(s => {
+                    grid.innerHTML += `
+    <div class="card" style="margin-bottom:10px; padding:15px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <span style="font-weight:600;">${s.subject}</span>
+            <span style="color:#0f766e; font-weight:700;">${s.present} Classes</span>
+        </div>
+        <div style="width:100%; height:6px; background:#e2e8f0; border-radius:3px;">
+            <div style="width:100%; height:100%; background:#0d9488; border-radius:3px; opacity:0.8;"></div>
+        </div>
+    </div>
+    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        // --- CAREER HUB LOGIC ---
+        function showCareerTab(tab) {
+            document.getElementById('tab-jobs').style.display = tab === 'jobs' ? 'block' : 'none';
+            document.getElementById('tab-practice').style.display = tab === 'practice' ? 'block' : 'none';
+        }
+
+        async function loadJobs() {
+            try {
+                const res = await fetch('/student/opportunities', { headers: { 'User-ID': userId } });
+                const data = await res.json();
+                const list = document.getElementById('jobsList');
+                list.innerHTML = '';
+                if (data.length === 0) list.innerHTML = '<div>No open positions.</div>';
+                data.forEach(j => {
+                    list.innerHTML += `
+    <div class="card" style="border-left: 4px solid #4f46e5;">
+        <h3 style="color:#1e293b; margin-bottom:5px;">${j.title}</h3>
+        <div style="font-size:13px; color:#64748b; margin-bottom:10px;">${j.company} • ${j.type} • ${j.domain}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:#ef4444;">Deadline: ${j.last_date}</span>
+            <a href="${j.link}" target="_blank" style="text-decoration:none; color:#4f46e5; font-weight:600;">Apply
+                &rarr;</a>
+        </div>
+    </div>
+    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        let currentProbId = null;
+        async function loadProblems() {
+            try {
+                const res = await fetch('/student/practice-problems', { headers: { 'User-ID': userId } });
+                const data = await res.json();
+                const list = document.getElementById('probList');
+                list.innerHTML = '';
+                data.forEach(p => {
+                    list.innerHTML += `
+    <div onclick="selectProblem(${p.id}, '${p.title}', '${p.description}', \`${p.starter_code}\`)"
+        style="padding:10px; border-bottom:1px solid #eee; cursor:pointer;"
+        onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'">
+        <div style="font-weight:600;">${p.title}</div>
+        <div style="font-size:12px; color:#10b981;">${p.difficulty}</div>
+    </div>
+    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        function selectProblem(id, title, desc, starter) {
+            currentProbId = id;
+            document.getElementById('editorTitle').innerText = title;
+            document.getElementById('editorDesc').innerText = desc;
+            document.getElementById('codeEditor').value = starter;
+            document.getElementById('runOutput').innerText = '';
+            document.getElementById('runOutput').style.display = 'none';
+            document.getElementById('runStatus').innerText = '';
+        }
+
+        async function submitCode() {
+            if (!currentProbId) return alert("Select a problem first");
+            const code = document.getElementById('codeEditor').value;
+            const lang = document.getElementById('editorLang').value;
+
+            document.getElementById('runStatus').innerText = 'Running...';
+
+            try {
+                const res = await fetch('/student/submit-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'User-ID': userId },
+                    body: JSON.stringify({ problem_id: currentProbId, language: lang, code: code })
+                });
+                const data = await res.json();
+
+                document.getElementById('runStatus').innerText = data.success ? '✅ Passed' : '❌ Failed';
+                document.getElementById('runOutput').style.display = 'block';
+                document.getElementById('runOutput').innerText = data.message;
+
+                if (data.success) {
+                    // Refresh coach stats maybe?
+                    // loadDashboard();
+                }
+            } catch (e) {
+                console.error(e);
+                document.getElementById('runStatus').innerText = 'Error';
+            }
+        }
+
+        async function getAIHint() {
+            if (!currentProbId) return alert("Select a problem first");
+            const code = document.getElementById('codeEditor').value;
+            const title = document.getElementById('editorTitle').innerText;
+            const desc = document.getElementById('editorDesc').innerText;
+
+            document.getElementById('runStatus').innerText = 'Asking AI...';
+
+            try {
+                if (!window.bytezClient) throw new Error("AI SDK not ready");
+
+                const prompt = `I am a student solving this coding problem:
+Title: ${title}
+Description: ${desc}
+
+My code so far:
+${code}
+
+Please give me a short, helpful hint to solve this or fix errors. Do not give the full code.`;
+
+                const model = window.bytezClient.model("openai/gpt-4o-mini");
+                const { error, output } = await model.run([
+                    { "role": "user", "content": prompt }
+                ]);
+
+                if (error) throw new Error(error);
+
+                let hint = output;
+                if (typeof output === 'object') hint = output.text || output.content || JSON.stringify(output);
+
+                document.getElementById('runOutput').style.display = 'block';
+                document.getElementById('runOutput').style.borderLeft = '4px solid #8b5cf6';
+                document.getElementById('runOutput').innerText = "🤖 AI Hint:\n" + hint;
+                document.getElementById('runStatus').innerText = '';
+
+            } catch (e) {
+                console.error(e);
+                document.getElementById('runStatus').innerText = 'AI Error';
+            }
+        }
+
+        // Init
+        loadDashboard();
+
+    </script>
+</body>
+
+</html>

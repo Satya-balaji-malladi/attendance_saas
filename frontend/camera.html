@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Camera - FaceAttend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #1e293b;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .camera-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .video-container {
+            width: 100%;
+            height: 500px;
+            background: #0f172a;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        #videoFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            /* Hidden by default, showing canvas or img instead */
+        }
+
+        #webcam-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .control-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .stop-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .capture-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .results-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .counter {
+            background: #4f46e5;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .results-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #10b981;
+        }
+
+        .result-item.absent {
+            border-color: #ef4444;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .confidence {
+            color: #10b981;
+            font-size: 12px;
+        }
+
+        .time {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: #10b981;
+        }
+
+        .status-inactive {
+            background: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <div>📷</div> Live Attendance Capture
+            </h1>
+            <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+        </div>
+
+        <div class="main-content">
+            <div class="camera-section">
+                <div class="video-container">
+                    <div class="camera-overlay">
+                        <span id="statusIndicator" class="status-indicator status-inactive"></span>
+                        <span id="statusText">Camera Off</span>
+                    </div>
+                    <video id="webcam-video" autoplay muted playsinline></video>
+                </div>
+
+                <div class="camera-controls">
+                    <button class="control-btn start-btn" onclick="startCamera()">
+                        ▶ Start Camera
+                    </button>
+                    <button class="control-btn stop-btn" onclick="stopCamera()">
+                        ⏹ Stop Camera
+                    </button>
+                    <button class="control-btn capture-btn" onclick="markAttendance()">
+                        📸 Mark Attendance
+                    </button>
+                    <button id="behaviorBtn" class="control-btn" style="background: #64748b; color: white;"
+                        onclick="toggleBehaviorMode()">
+                        🧠 Start Behavior AI
+                    </button>
+                </div>
+
+                <div style="margin-top: 20px; color: #94a3b8; font-size: 14px;">
+                    <p>💡 Instructions:</p>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        <li>Ensure good lighting on faces</li>
+                        <li>Students should look directly at camera</li>
+                        <li>Stand 1-2 meters from camera</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="results-header">
+                    <h3>Detected Students</h3>
+                    <div class="counter">Count: <span id="detectedCount">0</span></div>
+                </div>
+
+                <div class="results-list" id="resultsList">
+                    <!-- Results appear here -->
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(79, 70, 229, 0.2); border-radius: 10px;">
+                    <div style="font-size: 14px; color: #c7d2fe;">Current Class:</div>
+                    <div style="font-size: 18px; font-weight: 600;">Computer Science A</div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 5px;">CS101 • Room 304</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cameraInterval;
+        let isCameraOn = false;
+        const video = document.getElementById('webcam-video');
+
+        async function startCamera() {
+            if (isCameraOn) return;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                updateStatus(true);
+
+                // Auto capture every 3 seconds
+                cameraInterval = setInterval(markAttendance, 3000);
+            } catch (err) {
+                console.error("Error accessing webcam:", err);
+                const statusText = document.getElementById('statusText');
+                statusText.textContent = "Error: " + err.name;
+                statusText.style.color = '#ef4444';
+
+                if (err.name === 'NotAllowedError') {
+                    alert("Permission Denied: Please allow camera access in your browser settings (Click the Lock icon in URL bar).");
+                } else if (err.name === 'NotFoundError') {
+                    alert("No camera found. Please connect a webcam.");
+                } else {
+                    alert("Camera Error: " + err.message + "\nCheck if another app (Zoom/Teams) is using it.");
+                }
+            }
+        }
+
+        function stopCamera() {
+            if (video.srcObject) {
+                const tracks = video.srcObject.getTracks();
+                tracks.forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            updateStatus(false);
+            clearInterval(cameraInterval);
+        }
+
+        function updateStatus(active) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+
+            if (active) {
+                indicator.className = 'status-indicator status-active';
+                statusText.textContent = 'Camera Active';
+            } else {
+                indicator.className = 'status-indicator status-inactive';
+                statusText.textContent = 'Camera Off';
+            }
+            isCameraOn = active;
+        }
+
+        async function markAttendance() {
+            if (!isCameraOn) return;
+
+            const userId = localStorage.getItem('user_id');
+
+            // Capture frame
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+
+                const formData = new FormData();
+                const headers = { 'User-ID': userId };
+
+                if (isBehaviorMode) {
+                    // Behavior Analysis Endpoint
+                    formData.append('student_id', 'API_123'); // Mock for now, or get from last recognition
+                    formData.append('image', blob, 'capture.jpg');
+                    try {
+                        const response = await fetch('/api/analyze-behavior', {
+                            method: 'POST',
+                            body: formData,
+                            headers: headers
+                        });
+                        const result = await response.json();
+                        if (result.success) {
+                            updateBehaviorUI(result.data);
+                        }
+                    } catch (e) { console.error(e); }
+                } else {
+                    // Regular Attendance
+                    formData.append('class_id', 'CS101');
+                    // data.append('api_key', apiKey); // Removed deprecated api_key
+                    formData.append('image', blob, 'capture.jpg');
+
+                    try {
+                        const response = await fetch('/api/mark-attendance', {
+                            method: 'POST',
+                            body: formData,
+                            headers: headers
+                        });
+
+                        const result = await response.json();
+                        if (result.success && result.attendance.length > 0) {
+                            showResults(result.attendance);
+                        } else if (!result.success) {
+                            console.warn("Attendance mark failed:", result.message);
+                            if (response.status === 403) alert("Permission denied: " + result.detail);
+                        }
+                    } catch (error) {
+                        console.error('Network Error:', error);
+                    }
+                }
+            }, 'image/jpeg');
+        }
+
+        let isBehaviorMode = false;
+        function toggleBehaviorMode() {
+            isBehaviorMode = !isBehaviorMode;
+            const btn = document.getElementById('behaviorBtn');
+            const status = document.getElementById('modeStatus');
+
+            if (isBehaviorMode) {
+                btn.style.background = '#8b5cf6';
+                btn.textContent = '🧠 Stop Behavior AI';
+                status.textContent = 'Mode: Behavior Analysis';
+                // Increase frequency for behavior
+                clearInterval(cameraInterval);
+                cameraInterval = setInterval(markAttendance, 5000);
+            } else {
+                btn.style.background = '#64748b';
+                btn.textContent = '🧠 Start Behavior AI';
+                status.textContent = 'Mode: Attendance';
+                clearInterval(cameraInterval);
+                cameraInterval = setInterval(markAttendance, 3000);
+            }
+        }
+
+        function updateBehaviorUI(data) {
+            // Show overlay with behavior stats
+            const list = document.getElementById('resultsList');
+            const item = document.createElement('div');
+            item.className = 'result-item';
+            item.style.borderLeftColor = '#8b5cf6';
+            item.innerHTML = `
+                <div class="result-header">
+                    <div style="font-weight: 600;">Behavior Analysis</div>
+                    <div class="confidence">${data.status}</div>
+                </div>
+                <div style="display: flex; gap: 10px; font-size: 12px; margin-top: 5px;">
+                    <span style="color: #10b981">Focus: ${data.focus_score}%</span>
+                    <span style="color: #f59e0b">Distract: ${data.distraction_score}%</span>
+                    <span style="color: #ef4444">Sleep: ${data.sleep_score}%</span>
+                </div>
+                <div class="time">${new Date().toLocaleTimeString()}</div>
+            `;
+            list.insertBefore(item, list.firstChild);
+        }
+
+        function showResults(attendanceData) {
+            const resultsList = document.getElementById('resultsList');
+
+            attendanceData.forEach(student => {
+                // Check if already shown to avoid flicker? 
+                // For MVP just prepend or simple add
+
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <div class="result-header">
+                        <div style="font-weight: 600;">${student.name || student.student_id}</div>
+                        <div class="confidence">${(student.confidence * 100).toFixed(1)}% match</div>
+                    </div>
+                    <div style="color: #cbd5e1; margin-bottom: 5px;">ID: ${student.student_id}</div>
+                    <div class="time">${new Date(student.timestamp).toLocaleTimeString()}</div>
+                `;
+                resultsList.insertBefore(item, resultsList.firstChild);
+            });
+
+            // Updates count based on children
+            document.getElementById('detectedCount').textContent = resultsList.children.length;
+        }
+
+        // Clean up on page leave
+        window.addEventListener('beforeunload', stopCamera);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan - SmartAttend AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Pulse animation for the scanning frame */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 min-h-screen flex items-center justify-center">
+
+    <div class="relative w-full max-w-2xl mx-auto rounded-3xl overflow-hidden border-4 border-white shadow-2xl">
+        <video id="webcam" class="w-full h-96 object-cover bg-black" autoplay muted playsinline></video>
+
+        <div
+            class="absolute top-1/4 left-1/4 w-1/2 h-1/2 border-2 border-green-400 rounded-lg animate-pulse pointer-events-none">
+            <div class="absolute -top-10 left-0 bg-green-500 text-white px-3 py-1 text-sm rounded">
+                Scanning...
+            </div>
+        </div>
+
+        <div id="status-card"
+            class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur p-4 rounded-2xl flex items-center hidden">
+            <div class="h-12 w-12 bg-green-500 rounded-full flex items-center justify-center text-white mr-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800">Attendance Marked!</h3>
+                <p class="text-sm text-gray-600" id="student-name">Welcome, Student.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

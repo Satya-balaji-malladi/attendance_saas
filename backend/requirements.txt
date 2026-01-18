@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+cmake
+numpy
+python-multipart
+# face-recognition  # Likely to fail on 3.14
+# opencv-python     # Likely to fail on 3.14
+opencv-python-headless

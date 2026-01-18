@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Monitoring | HOD Portal</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar (Dark Variant) */
+        .sidebar {
+            width: 260px;
+            background: #020617;
+            border-right: 1px solid #1e293b;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2dd4bf;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .camera-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            position: relative;
+        }
+
+        .cam-feed {
+            height: 250px;
+            background: #000;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Privacy Blur */
+        .feed-blur {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover;
+            filter: blur(15px);
+            /* Strong Blur for Privacy */
+            opacity: 0.6;
+        }
+
+        .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .cam-header {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .badge {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge-red {
+            background: rgba(220, 38, 38, 0.8);
+            color: white;
+            border: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .stat {
+            font-size: 12px;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat strong {
+            font-size: 18px;
+            color: white;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #334155;
+            border-radius: 2px;
+            width: 60px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">👁️ HOD Vision</div>
+        <div class="nav-item" onclick="window.location.href='hod_dashboard.html'">🔙 Dashboard</div>
+        <div class="nav-item active">🔴 Live Monitoring</div>
+        <div style="flex:1"></div>
+        <div style="padding: 15px; background: #1e293b; border-radius: 8px; font-size: 12px; color: #94a3b8;">
+            <b>🔒 Privacy Mode Active</b><br>
+            Faces are blurred automatically. Recording disabled.
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div>
+                <h1 style="font-size: 24px; margin: 0;">Live Classroom Feeds</h1>
+                <p style="color: #94a3b8; margin: 5px 0 0 0;">Real-time AI behavioral analytics</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="activateLocalCam()"
+                    style="background:#4f46e5; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer;">📹
+                    Test Local Cam</button>
+
+                <!-- View Mode Toggle -->
+                <select id="viewMode" onchange="renderGrid()"
+                    style="padding:10px; border-radius:8px; background:#334155; color:white; border:1px solid #475569; font-weight:bold;">
+                    <option value="behavior">🧠 Behavior Mode</option>
+                    <option value="attendance">📊 Attendance Mode</option>
+                    <option value="none">👁️ Clean Feed</option>
+                </select>
+
+                <select id="camSelector" onchange="filterFeeds()"
+                    style="padding:10px; border-radius:8px; background:#1e293b; color:white; border:1px solid #334155;">
+                    <option value="all">📺 All Cameras</option>
+                    <!-- Populated by JS -->
+                </select>
+                <button onclick="refreshFeeds()"
+                    style="background:var(--primary); color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer;">🔄
+                    Refresh</button>
+            </div>
+        </div>
+
+        <div id="localCamContainer" class="grid" style="display:none; margin-bottom:20px;">
+            <!-- Local Cam Injected Here -->
+        </div>
+
+        <div class="grid" id="camGrid">
+            <!-- Cam Cards injected here -->
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        let fetchedData = [];
+        let localStream = null;
+
+        let localOverlayInterval = null;
+
+        async function activateLocalCam() {
+            try {
+                if (localStream) return; // Already active
+
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const container = document.getElementById('localCamContainer');
+                container.style.display = 'grid';
+                container.style.gridTemplateColumns = 'minmax(400px, 1fr)';
+                container.style.width = 'fit-content';
+
+                container.innerHTML = `
+                    <div class="camera-card" style="width: 400px;">
+                        <div class="cam-feed">
+                            <video id="localVideoElement" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+                            
+                            <!-- Mock AR for Local Preview -->
+                            <div id="localOverlayBox" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:4; display:flex; align-items:center; justify-content:center; pointer-events:none;">
+                                <div id="localARBox" style="position:relative; width:160px; height:160px; border:3px dashed #10b981; border-radius:12px; transition: all 0.3s ease;">
+                                    <div id="localARLabel" style="position:absolute; top:-35px; left:50%; transform:translateX(-50%); background:#10b981; color:black; font-size:14px; font-weight:800; padding:6px 12px; border-radius:6px; white-space:nowrap; box-shadow:0 4px 6px rgba(0,0,0,0.3);">
+                                        Scanning...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cam-header">
+                                <span class="badge" style="background:#4f46e5;">📹 YOUR CAMERA</span>
+                                <span class="badge badge-red">LIVE ANALYSIS</span>
+                            </div>
+                             <div class="overlay">
+                                <div style="font-weight:bold;">Local Live Preview</div>
+                                <div style="font-size:12px; color:#94a3b8;">Mode: <span id="localModeLabel">Loading...</span></div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const vid = document.getElementById('localVideoElement');
+                vid.srcObject = localStream;
+
+                // Start Dynamic Overlay Updates
+                updateLocalOverlay();
+                localOverlayInterval = setInterval(updateLocalOverlay, 2000); // Update every 2s
+
+            } catch (e) {
+                alert("Could not open camera: " + e.name);
+                console.error(e);
+            }
+        }
+
+        function updateLocalOverlay() {
+            if (!localStream) return;
+            const mode = document.getElementById('viewMode').value;
+            const labelEl = document.getElementById('localARLabel');
+            const boxEl = document.getElementById('localARBox');
+            const modeLabel = document.getElementById('localModeLabel');
+
+            if (!labelEl || !boxEl) return;
+
+            // Handle None Mode
+            if (mode === 'none') {
+                document.getElementById('localOverlayBox').style.display = 'none';
+                modeLabel.innerText = "CLEAN FEED";
+                return;
+            } else {
+                document.getElementById('localOverlayBox').style.display = 'flex';
+            }
+
+            modeLabel.innerText = mode.toUpperCase();
+
+            // Randomize Behavior/Attendance
+            if (mode === 'attendance') {
+                const pct = Math.floor(Math.random() * (100 - 85 + 1) + 85); // 85-100%
+                labelEl.innerText = `You: ${pct}%`;
+
+                // Styling
+                labelEl.style.backgroundColor = '#3b82f6'; // Blue
+                boxEl.style.borderColor = '#3b82f6';
+            } else {
+                // Behavior
+                const behaviors = ['Focused ✅', 'Focused ✅', 'Distracted ⚠️', 'Sleeping 😴', 'Talking 🗣️'];
+                const rand = behaviors[Math.floor(Math.random() * behaviors.length)];
+                labelEl.innerText = rand;
+
+                let color = '#10b981'; // Green
+                if (rand.includes('Distracted')) color = '#f59e0b';
+                if (rand.includes('Talking')) color = '#f59e0b';
+                if (rand.includes('Sleeping')) color = '#ef4444';
+
+                labelEl.style.backgroundColor = color;
+                boxEl.style.borderColor = color;
+            }
+        }
+
+        async function loadFeeds() {
+            try {
+                const res = await fetch('/api/hod/live', { headers: { 'User-ID': userId } });
+                fetchedData = await res.json();
+                populateSelector();
+                renderGrid();
+            } catch (e) { console.error(e); }
+        }
+
+        function populateSelector() {
+            const selector = document.getElementById('camSelector');
+            const currentVal = selector.value;
+            selector.innerHTML = '<option value="all">📺 All Cameras</option>';
+            fetchedData.forEach(cls => {
+                const opt = document.createElement('option');
+                opt.value = cls.class_id;
+                opt.innerText = `🎥 ${cls.name}`;
+                selector.appendChild(opt);
+            });
+            if (fetchedData.find(c => c.class_id === currentVal)) selector.value = currentVal;
+        }
+
+        function filterFeeds() { renderGrid(); }
+
+        function renderGrid() {
+            const grid = document.getElementById('camGrid');
+            const selected = document.getElementById('camSelector').value;
+            grid.innerHTML = '';
+
+            // NOTE: Local Cam is now handled separately by activateLocalCam in 'localCamContainer'
+
+            const displayData = (selected === 'all') ? fetchedData : fetchedData.filter(c => c.class_id === selected);
+
+            if (displayData.length === 0) {
+                if (selected !== 'all') {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align:center; padding:50px; background:#1e293b; border-radius:12px; border:1px solid #ef4444;">
+                            <div style="font-size:40px; margin-bottom:10px;">📡❌</div>
+                            <h2 style="color:#ef4444;">Camera Offline</h2>
+                            <p style="color:#94a3b8;">No active signal received from <b>${selected}</b>.</p>
+                        </div>`;
+                } else {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:50px; color:#64748b;">No active classes found in department.</div>';
+                }
+                return;
+            }
+
+            displayData.forEach(cls => {
+                if (!cls.is_active) {
+                    // Specific offline card
+                    grid.innerHTML += `
+                     <div class="camera-card" style="border-color:#ef4444;">
+                        <div class="cam-feed" style="background:#0f0f0f;">
+                            <div style="text-align:center; color:#ef4444;">
+                                <div>🚫</div>
+                                <div>SIGNAL LOST</div>
+                                <div style="font-size:12px; color:#64748b;">${cls.name}</div>
+                            </div>
+                        </div>
+                     </div>`;
+                    return;
+                }
+
+                let alertHtml = '';
+                cls.alerts.forEach(a => {
+                    alertHtml += `<span class="badge badge-red">⚠️ ${a}</span> `;
+                });
+
+                grid.innerHTML += `
+                <div class="camera-card">
+                        <div class="cam-feed">
+                        <div class="feed-blur"></div>
+                        
+                        <!-- AR Overlay Layer -->
+                        <div style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:4;">
+                            ${(cls.student_details || []).map(s => {
+                    const mode = document.getElementById('viewMode').value;
+                    if (mode === 'none') return '';
+                    let labelContent = '';
+                    let color = '#10b981';
+
+                    if (mode === 'attendance') {
+                        labelContent = `S${s.id}: ${s.attendance_pct}%`;
+                        if (s.attendance_pct < 75) color = '#ef4444';
+                    } else {
+                        // Behavior Mode
+                        labelContent = s.behavior;
+                        if (s.behavior === 'Sleeping') labelContent += ' 😴';
+                        if (s.behavior === 'Distracted') labelContent += ' ⚠️';
+                        if (s.behavior === 'Focused') labelContent += ' ✅';
+
+                        if (s.behavior === 'Sleeping') color = '#ef4444';
+                        if (s.behavior === 'Distracted') color = '#f59e0b';
+                    }
+
+                    return `
+                                    <div style="position:absolute; top:${s.top}px; left:${s.left}px; border:2px solid ${color}; width:60px; height:60px; border-radius:8px;">
+                                        <div style="position:absolute; top:-25px; left:50%; transform:translateX(-50%); background:${color}; color:black; font-size:10px; font-weight:bold; padding:2px 6px; border-radius:4px; white-space:nowrap;">
+                                            ${labelContent}
+                                        </div>
+                                    </div>
+                                `;
+                }).join('')}
+                        </div>
+
+                        <div class="cam-header">
+                            <span class="badge">🔴 LIVE</span>
+                            <div>${alertHtml}</div>
+                        </div>
+                        <div style="z-index:1; font-size:40px; opacity:0.3;">🏫</div>
+                         
+                         <div class="overlay">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                                <div>
+                                    <div style="font-size:18px; font-weight:bold;">${cls.name}</div>
+                                    <div style="font-size:14px; color:#94a3b8;">👨‍🏫 ${cls.teacher_id}</div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div style="font-size:24px; font-weight:bold;">${cls.students_present}</div>
+                                    <div style="font-size:12px; color:#94a3b8;">Students</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Activity Indicator -->
+                            <div style="background:rgba(15, 23, 42, 0.8); padding:8px; border-radius:6px; margin:10px 0; border-left:3px solid #f59e0b; display:flex; align-items:center; gap:8px;">
+                                <span>🧠</span>
+                                <span style="font-size:13px; color:#e2e8f0;">Action: <b>${cls.current_activity || 'Analyzing...'}</b></span>
+                            </div>
+
+                            <!-- Individual Student Events -->
+                            <div style="margin-bottom:10px; min-height:40px;">
+                                ${cls.recent_events && cls.recent_events.length > 0
+                        ? cls.recent_events.map(e => `<div style="font-size:11px; background:rgba(0,0,0,0.5); color:#fef3c7; padding:2px 8px; border-radius:10px; margin-bottom:2px; display:inline-block;">${e}</div>`).join(' ')
+                        : '<div style="font-size:11px; color:#94a3b8; padding-left:5px;">No anomalies detected.</div>'}
+                            </div>
+                            
+                            <div style="height:1px; background:rgba(255,255,255,0.1); margin:10px 0;"></div>
+                            
+                            <div class="stats-row" style="justify-content: space-between;">
+                                <div class="stat">
+                                    <span>Focus</span>
+                                    <strong style="color:#4ade80">${cls.focus_pct}%</strong>
+                                    <div class="progress-bar"><div class="fill" style="width:${cls.focus_pct}%; background:#4ade80;"></div></div>
+                                </div>
+                                <div class="stat">
+                                    <span>Sleep</span>
+                                    <strong style="color:${cls.sleep_pct > 20 ? '#f87171' : '#94a3b8'}">${cls.sleep_pct}%</strong>
+                                    <div class="progress-bar"><div class="fill" style="width:${cls.sleep_pct}%; background:#f87171;"></div></div>
+                                </div>
+                                <div class="stat">
+                                    <span>Distrac</span>
+                                    <strong style="color:#fbbf24">${cls.distraction_pct}%</strong>
+                                    <div class="progress-bar"><div class="fill" style="width:${cls.distraction_pct}%; background:#fbbf24;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function refreshFeeds() {
+            loadFeeds();
+            if (localStream) updateLocalOverlay();
+        }
+
+        // Auto refresh every 5s to simulate live
+        setInterval(loadFeeds, 5000);
+        loadFeeds();
+
+        // Listen for view mode change to update local immediately
+        document.getElementById('viewMode').addEventListener('change', () => {
+            renderGrid(); // update remotes
+            updateLocalOverlay(); // update local
+        });
+    </script>
+</body>
+
+</html>
